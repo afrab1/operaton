@@ -88,6 +88,10 @@ public abstract class AbstractHttpConnector<Q extends HttpBaseRequest<Q, R>, R e
     HttpRequestInvocation invocation = new HttpRequestInvocation(httpRequest, request, requestInterceptors, httpClient);
     try {
       invocationResult = createResponse((ClassicHttpResponse) invocation.proceed());
+
+      if (invocationResult instanceof HttpResponseImpl httpResponse) {
+        httpResponse.setResponseCharset(resolveResponseCharset(request));
+      }
     } catch (Exception e) {
       throw LOG.unableToExecuteRequest(e);
     }
@@ -171,7 +175,8 @@ public abstract class AbstractHttpConnector<Q extends HttpBaseRequest<Q, R>, R e
   protected <T extends BasicClassicHttpRequest> void applyPayload(T httpRequest, Q request) {
     if (httpMethodSupportsPayload(httpRequest)) {
       if (request.getPayload() != null) {
-        byte[] bytes = request.getPayload().getBytes(charset);
+        Charset requestCharset = resolveRequestCharset(request);
+        byte[] bytes = request.getPayload().getBytes(requestCharset);
         ByteArrayInputStream payload = new ByteArrayInputStream(bytes);
         InputStreamEntity entity = new InputStreamEntity(payload, bytes.length, ContentType.parse(request.getContentType()));
         httpRequest.setEntity(entity);
@@ -226,4 +231,27 @@ public abstract class AbstractHttpConnector<Q extends HttpBaseRequest<Q, R>, R e
 
     return this;
   }
+
+    protected Charset resolveRequestCharset(Q request) {
+        return resolveCharset(request, "request-charset", StandardCharsets.UTF_8);
+    }
+
+    protected Charset resolveResponseCharset(Q request) {
+        return resolveCharset(request, "response-charset", StandardCharsets.UTF_8);
+    }
+
+    private Charset resolveCharset(Q request, String optionName, Charset fallback) {
+        Map<String, Object> configOptions = request.getConfigOptions();
+        if (configOptions != null) {
+            Object value = configOptions.get(optionName);
+            if (value != null) {
+                try {
+                    return Charset.forName(value.toString());
+                } catch (Exception e) {
+                    throw LOG.invalidConfigurationOption(optionName, e);
+                }
+            }
+        }
+        return fallback;
+    }
 }

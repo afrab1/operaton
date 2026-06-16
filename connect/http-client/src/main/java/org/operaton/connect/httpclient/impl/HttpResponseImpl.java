@@ -18,11 +18,13 @@ package org.operaton.connect.httpclient.impl;
 
 import java.io.Closeable;
 import java.io.IOException;
+import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.Map;
 
 import org.apache.hc.core5.http.ClassicHttpResponse;
+import org.apache.hc.core5.http.ContentType;
 import org.apache.hc.core5.http.Header;
 
 import org.operaton.commons.utils.IoUtil;
@@ -34,6 +36,8 @@ public class HttpResponseImpl extends AbstractCloseableConnectorResponse impleme
   private static final HttpConnectorLogger LOG = HttpLogger.HTTP_LOGGER;
 
   protected ClassicHttpResponse httpResponse;
+
+  private Charset responseCharset = StandardCharsets.UTF_8;
 
   public HttpResponseImpl(ClassicHttpResponse httpResponse) {
     this.httpResponse = httpResponse;
@@ -65,6 +69,10 @@ public class HttpResponseImpl extends AbstractCloseableConnectorResponse impleme
     }
   }
 
+    public void setResponseCharset(Charset responseCharset) {
+        this.responseCharset = responseCharset != null ? responseCharset : StandardCharsets.UTF_8;
+    }
+
   protected void collectResponseParameters(Map<String, Object> responseParameters) {
     ClassicHttpResponse localResponse = this.httpResponse;
     try {
@@ -73,7 +81,8 @@ public class HttpResponseImpl extends AbstractCloseableConnectorResponse impleme
 
       if (localResponse.getEntity() != null) {
         try {
-          String response = new String(localResponse.getEntity().getContent().readAllBytes(), StandardCharsets.UTF_8);
+          Charset charset = extractCharsetFromResponse(localResponse);
+          String response = new String(localResponse.getEntity().getContent().readAllBytes(), charset);
           responseParameters.put(PARAM_NAME_RESPONSE, response);
         } catch (IOException e) {
           throw LOG.unableToReadResponse(e);
@@ -97,4 +106,28 @@ public class HttpResponseImpl extends AbstractCloseableConnectorResponse impleme
     return httpResponse != null ? httpResponse : () -> {};
   }
 
+    protected Charset extractCharsetFromResponse(ClassicHttpResponse response) {
+        if (responseCharset != null) {
+            return responseCharset;
+        }
+
+        try {
+            if (response.getEntity() != null) {
+                String contentTypeHeader = response.getEntity().getContentType();
+
+                if (contentTypeHeader != null) {
+                    ContentType contentType = ContentType.parse(contentTypeHeader);
+                    Charset charset = contentType.getCharset();
+
+                    if (charset != null) {
+                        return charset;
+                    }
+                }
+            }
+        } catch (IllegalArgumentException e) {
+            LOG.unableToDetermineResponseCharset(e);
+        }
+
+        return StandardCharsets.UTF_8;
+    }
 }

@@ -68,4 +68,8 @@ public class HttpConnectorLogger extends ConnectLogger {
   public <T extends HttpClientConnectionManager> ConnectorRequestException unknownConnectionManagerType(Class<T> connectionManagerClass) {
     return new ConnectorRequestException(exceptionMessage("011", "Unknown connection manager type: {}", connectionManagerClass.getName()));
   }
+
+  public void unableToDetermineResponseCharset(Exception cause) {
+     logInfo("012", "Unable to determine response charset, falling back to UTF-8", cause);
+  }
 }

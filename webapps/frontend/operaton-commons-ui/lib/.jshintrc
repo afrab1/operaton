@@ -1,6 +1,5 @@
 {
-  "globals": {
-  },
+  "globals": {},
   "node": true,
   "browser": true,
   "indent": 2,

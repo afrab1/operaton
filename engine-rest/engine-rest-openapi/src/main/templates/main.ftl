@@ -98,7 +98,7 @@
     },
     {
       "name": "Historic Activity Instance",
-      "description": "Provides access to the audit history of individual activity instances — that is, every time a BPMN activity was entered and exited during process execution. Supports list, count, and single-record retrieval with rich filtering options.",
+      "description": "Provides access to the audit history of individual activity instances - that is, every time a BPMN activity was entered and exited during process execution. Supports list, count, and single-record retrieval with rich filtering options.",
       "externalDocs": {"description": "Find out more", "url": "${docsUrl}/reference/rest/history/activity-instance/"}
     },
     {
@@ -218,7 +218,7 @@
     },
     {
       "name": "Process Definition",
-      "description": "Represents a deployed BPMN process definition — the blueprint for creating process instances. Endpoints support listing, retrieving, starting instances, retrieving XML source and diagram images, suspending and activating, deleting, and querying statistics.",
+      "description": "Represents a deployed BPMN process definition - the blueprint for creating process instances. Endpoints support listing, retrieving, starting instances, retrieving XML source and diagram images, suspending and activating, deleting, and querying statistics.",
       "externalDocs": {"description": "Find out more", "url": "${docsUrl}/reference/rest/process-definition/"}
     },
     {
@@ -228,7 +228,7 @@
     },
     {
       "name": "Signal",
-      "description": "Provides a single endpoint for throwing a named BPMN signal event to all active signal event handlers. Signals have global broadcast semantics — all matching handlers receive the signal simultaneously.",
+      "description": "Provides a single endpoint for throwing a named BPMN signal event to all active signal event handlers. Signals have global broadcast semantics - all matching handlers receive the signal simultaneously.",
       "externalDocs": {"description": "Find out more", "url": "${docsUrl}/reference/rest/signal/"}
     },
     {
